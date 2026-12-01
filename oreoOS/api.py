@@ -206,11 +206,27 @@ class LEDs(ABC):
 
 
 class ADC(ABC):
-    """Analog inputs. Currently just battery voltage via the divider stub."""
+    """Analog inputs. Battery voltage/percentage via ADC or fuel-gauge backend."""
 
     @abstractmethod
     def battery_voltage(self):
-        """Return battery voltage in volts (float)."""
+        """Return battery voltage in volts (float), or None if unavailable."""
+
+    def battery_percent(self):
+        """Return 0-100 battery percentage, or None if unavailable."""
+        v = self.battery_voltage()
+        if v is None:
+            return None
+        if v >= 4.20:
+            return 100
+        if v <= 3.30:
+            return 0
+        pct = int(((v - 3.30) / (4.20 - 3.30)) * 100)
+        if pct < 0:
+            return 0
+        if pct > 100:
+            return 100
+        return pct
 
 
 class OS(ABC):

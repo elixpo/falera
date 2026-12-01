@@ -189,9 +189,12 @@ class OsSettingsTest(_TmpCase):
         disp.Display = lambda: object()
         btns = types.ModuleType("oreoWare.buttons")
         btns.Buttons = lambda: object()
+        adc = types.ModuleType("oreoWare.adc")
+        adc.BatteryADC = lambda: object()
         ware = types.ModuleType("oreoWare")
         _Pkg(self, oreoOS=pkg, **{"oreoOS.api": api, "oreoOS.state": self.state,
-                                  "oreoWare": ware, "oreoWare.display": disp,
+                                  "oreoWare": ware, "oreoWare.adc": adc,
+                                  "oreoWare.display": disp,
                                   "oreoWare.buttons": btns})
         self.mod = load("oreoWare/os.py", "oreo_os_under_test")
 

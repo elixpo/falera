@@ -6,6 +6,7 @@ persist to /state/os.json through oreoOS.state, so they survive a reboot.
 """
 
 from oreoOS import api, state
+from oreoWare.adc import BatteryADC
 from oreoWare.display import Display
 from oreoWare.buttons import Buttons
 
@@ -33,7 +34,7 @@ class OS(api.OS):
         # backends added incrementally — wired up as each peripheral comes online
         self.leds = None
         self.ir   = None
-        self.adc  = None
+        self.adc  = BatteryADC()
 
         self._quit_requested = False
         self._launch_request = None

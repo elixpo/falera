@@ -222,6 +222,44 @@ class OsSettingsTest(_TmpCase):
         self.assertEqual(os.stat(p).st_mtime, 0)
 
 
+class OsAdcGuardTest(_TmpCase):
+    """The OS boots with adc = None when the battery ADC can't be loaded."""
+
+    def _load_os(self, adc_mod):
+        api = load("oreoOS/api.py", "oreo_api_for_adc_guard")
+        pkg = types.ModuleType("oreoOS")
+        pkg.api, pkg.state = api, self.state
+        disp = types.ModuleType("oreoWare.display")
+        disp.Display = lambda: object()
+        btns = types.ModuleType("oreoWare.buttons")
+        btns.Buttons = lambda: object()
+        mods = {"oreoOS.api": api, "oreoOS.state": self.state,
+                "oreoWare": types.ModuleType("oreoWare"),
+                "oreoWare.display": disp, "oreoWare.buttons": btns,
+                "oreoWare.adc": adc_mod}
+        _Pkg(self, oreoOS=pkg, **mods)
+        return load("oreoWare/os.py", "oreo_os_adc_guard")
+
+    def test_adc_module_without_battery_adc(self):
+        # Importing BatteryADC fails, as with a missing or broken adc module.
+        mod = self._load_os(types.ModuleType("oreoWare.adc"))
+        self.assertIsNone(mod.BatteryADC)
+        self.assertIsNone(mod.OS().adc)
+
+    def test_battery_adc_that_raises(self):
+        adc = types.ModuleType("oreoWare.adc")
+        def broken():
+            raise OSError("no ADC")
+        adc.BatteryADC = broken
+        self.assertIsNone(self._load_os(adc).OS().adc)
+
+    def test_working_battery_adc_is_used(self):
+        adc = types.ModuleType("oreoWare.adc")
+        sentinel = object()
+        adc.BatteryADC = lambda: sentinel
+        self.assertIs(self._load_os(adc).OS().adc, sentinel)
+
+
 class CrashLogTest(unittest.TestCase):
     def setUp(self):
         self.mod = load("oreoOS/crashlog.py", "oreo_crashlog_under_test")

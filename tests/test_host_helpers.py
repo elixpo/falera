@@ -71,6 +71,55 @@ class ConfigEnvTest(unittest.TestCase):
         self.assertEqual(config.WIFI_NETWORKS[1]["password"], "")
         self.assertEqual(config.OWM_API_KEY, "k")
 
+    def test_extra_ssids_get_an_empty_password(self):
+        config = self.load_config_with_env(
+            "WIFI_SSID=home,office,cafe\nWIFI_PASSWORD=secret\n"
+        )
+        self.assertEqual(
+            [network["ssid"] for network in config.WIFI_NETWORKS],
+            ["home", "office", "cafe"],
+        )
+        self.assertEqual(
+            [network["password"] for network in config.WIFI_NETWORKS],
+            ["secret", "", ""],
+        )
+
+    def test_extra_passwords_are_dropped(self):
+        config = self.load_config_with_env(
+            "WIFI_SSID=home\nWIFI_PASSWORD=one,two\n"
+        )
+        self.assertEqual(config.WIFI_PASSWORDS, ["one", "two"])
+        self.assertEqual(len(config.WIFI_NETWORKS), 1)
+        self.assertEqual(config.WIFI_NETWORKS[0]["ssid"], "home")
+        self.assertEqual(config.WIFI_NETWORKS[0]["password"], "one")
+
+    def test_empty_entries_and_spaces_are_ignored(self):
+        config = self.load_config_with_env(
+            "WIFI_SSID= home , , office ,\nWIFI_PASSWORD= p1 , , p2 \n"
+        )
+        self.assertEqual(config.WIFI_SSIDS, ["home", "office"])
+        self.assertEqual(config.WIFI_PASSWORDS, ["p1", "p2"])
+        self.assertEqual(
+            [
+                (network["ssid"], network["password"])
+                for network in config.WIFI_NETWORKS
+            ],
+            [("home", "p1"), ("office", "p2")],
+        )
+
+    def test_priority_starts_at_one_and_follows_env_order(self):
+        config = self.load_config_with_env(
+            "WIFI_SSID=first,second,third\nWIFI_PASSWORD=a,b,c\n"
+        )
+        self.assertEqual(
+            [network["priority"] for network in config.WIFI_NETWORKS],
+            [1, 2, 3],
+        )
+        self.assertEqual(
+            [network["ssid"] for network in config.WIFI_NETWORKS],
+            ["first", "second", "third"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -46,7 +46,7 @@ class ConfigEnvTest(unittest.TestCase):
     def load_config_with_env(self, text):
         previous = os.getcwd()
         with tempfile.TemporaryDirectory() as tmp:
-            Path(tmp, ".env").write_text(text)
+            Path(tmp, ".env").write_text(text, encoding="utf-8")
             os.chdir(tmp)
             try:
                 return load("oreoOS/config.py", "oreo_config_under_test")

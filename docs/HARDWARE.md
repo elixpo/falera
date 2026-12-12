@@ -162,7 +162,7 @@ previous version.
 
 To update the underlying MicroPython firmware (rare), flash via
 `esptool` over USB. The procedure is in
-[docs/FIRMWARE.md](FIRMWARE.md) (TODO).
+[FIRMWARE.md](FIRMWARE.md).
 
 ---
 

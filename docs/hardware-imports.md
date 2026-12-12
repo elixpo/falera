@@ -1,5 +1,7 @@
 # Direct Hardware Imports in `oreoOS/` and `apps/`
 
+Recorded against `main` @ `74bb85b` (line numbers may drift as `main` advances).
+
 Modules importing `machine` or `oreoWare` directly instead of going through `oreoOS/api.py` (collected via `grep`).
 
 | Module | What it imports | What it uses it for | Line numbers |

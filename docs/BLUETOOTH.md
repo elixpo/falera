@@ -1,14 +1,15 @@
 # Bluetooth on the Falera Badge
 
 This page describes what Bluetooth does on the badge as of FaleraOS 2.0 (code in
-`oreoWare/bt.py`, `apps/bt/`, `oreoOS/pair_prompt.py`, `oreoOS/bonds.py` and
-`tools/bt_send.py`), what it does not do, and what to build next.
+`oreoWare/bt.py`, `apps_market/bt/`, `apps/settings/src/app.py`,
+`oreoOS/pair_prompt.py`, `oreoOS/bonds.py` and `tools/bt_send.py`), what it
+does not do, and what to build next.
 
-**Short version:** a phone sends files to the badge over **WiFi**, not
-Bluetooth (Settings > WiFi > Send files; see `oreoOS/http_server.py`). Bluetooth
-Low Energy (BLE) works as a pairing radio and as a slow receive link for
-`.txt` / `.md` files sent from a laptop with `tools/bt_send.py`. There is no
-phone app for BLE transfer.
+**Short version:** files reach the badge over **USB** through the Transfer app
+(`falera send`, see `apps/transfer/src/app.py` and `docs/CLI.md`), not WiFi or
+Bluetooth. Bluetooth Low Energy (BLE) works as a pairing radio and as a slow
+receive link for `.txt` / `.md` files sent from a laptop with
+`tools/bt_send.py`. There is no phone app for BLE transfer.
 
 ## What works today
 
@@ -121,14 +122,16 @@ Points 1 and 3 are still open (see next steps).
 ## Limits
 
 - **No phone sender.** Phones can connect and pair, but sending a file means
-  building the frame above by hand. Phones should use WiFi Send files.
+  building the frame above by hand. Send files from a computer over USB with the
+  Transfer app (`falera send`).
 - **Images are not usable over BLE.** `I` payloads are stored as raw
   PNG/JPG/GIF in `assets/raw/`. The Gallery only reads converted `.r565` /
   `.rz565` / `.rv565` files from `assets/optimized/`, and the badge cannot
   decode PNG/JPG, so these files never show up.
 - **Slow.** Writes are 180 bytes each, without response, and each one passes
   through a Python IRQ handler. Throughput has not been measured on hardware;
-  expect a few KB/s to a few tens of KB/s. WiFi Send files is far faster.
+  expect a few KB/s to a few tens of KB/s. USB transfer (`falera send`) is far
+  faster.
 - **RAM-bound.** The whole payload is buffered in a growing `bytearray` before
   the CRC check. Images are capped at 250 KB, and text/Markdown has no explicit
   cap.

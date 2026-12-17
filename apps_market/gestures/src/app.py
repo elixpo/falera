@@ -11,7 +11,7 @@ updates without waiting for the 2-second auto-refresh.
 Controls:
   UP/DOWN  pick a row
   A        toggle (or cycle, on Flip Action)
-  HOME     back to Settings
+  B        back to Settings
 """
 
 import oreoOS
@@ -105,7 +105,7 @@ class App(oreoOS.App):
 
     # ── input ───────────────────────────────────────────────────────────
     def on_button_press(self, btn):
-        if btn == api.BTN_HOME:
+        if btn == api.BTN_B:
             self._os.quit()
             return
         if btn == api.BTN_UP:

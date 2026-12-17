@@ -1,17 +1,34 @@
-# Gestures
+Gestures
 
-Settings screen for the Falera Badge's MPU-6050 IMU gesture shortcuts, opened from **Settings → Gestures**. Enable the master switch or individual gestures (`Tap`, `Double Tap`, `Flip Up`, `Hard Shake`), and choose which shortcut `Flip Up` launches.
+Configure motion-based quick actions using the device's built-in IMU.
 
-## Controls
+Features
 
-| Screen | Buttons | Action |
-|---|---|---|
-| Gestures | `UP` / `DOWN` | Select row (`Gestures`, `Tap`, `Double Tap`, `Flip Up`, `Action`, `Hard Shake`) |
-| Gestures | `A` | Toggle `ON` / `OFF`, or cycle `Flip Up` action (`Apps` / `Notifs` / `WiFi` / `BT` / `Camera`) |
-| Gestures | `HOME` | Return to Settings |
+- Flip-up detection: Trigger an action when the device is lifted and tilted.
+- Single tap detection: Detect a single tap or knock.
+- Double tap detection: Detect two taps within a short interval.
+- Hard shake detection: Detect sustained shaking.
+- Configurable actions: Choose which quick action is triggered by supported gestures.
+- Persistent settings: Gesture preferences are saved across restarts.
 
-`B` is intentionally unbound here; `HOME` returns to Settings, matching the on-screen hint. Each change immediately updates the `oreoOS.gestures` engine (`apply_settings()`) so IMU power settings take effect right away.
+Controls
 
-## Saved data
+Button| Action
+UP| Move selection up
+DOWN| Move selection down
+A| Toggle a setting or cycle through available actions
+B| Exit Gestures and return to the launcher
 
-Settings live in OS preferences (`/state/os.json` via `settings_get` / `settings_set`) under `gestures_enabled`, `gesture_tap`, `gesture_double_tap`, `gesture_flip_up`, `gesture_flip_up_action`, and `gesture_hard_shake`.
+HOME is reserved for the operating system. The OS handles HOME navigation; the Gestures app does not handle it directly.
+
+Settings
+
+The app provides controls for enabling or disabling supported gestures and configuring their associated actions.
+
+Changes are saved through the operating system's settings interface.
+
+Notes
+
+- Gesture detection depends on the device's IMU.
+- Disabled gestures do not trigger their associated actions.
+- Gesture settings are managed independently of the app's navigation controls.

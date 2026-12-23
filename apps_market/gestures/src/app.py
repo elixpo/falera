@@ -140,7 +140,7 @@ class App(oreoOS.App):
         self._dirty = False
         d.clear(theme.BG)
         widgets.draw_header(d, "GESTURES")
-        widgets.draw_hint(d, "A=toggle/cycle  HOME=back")
+        widgets.draw_hint(d, "A=toggle/cycle  B=back")
 
         master_on = self._get(_K_MASTER)
 

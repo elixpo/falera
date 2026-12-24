@@ -241,13 +241,13 @@
       "author": "Circuit-Overtime",
       "version": "0.1",
       "icon": "settings_icon.png",
-      "size": 8149,
+      "size": 8143,
       "files": [
         ["__init__.py", 0],
         ["main.py", 244],
         ["manifest.json", 176],
         ["src/__init__.py", 0],
-        ["src/app.py", 7729]
+        ["src/app.py", 7723]
       ]
     },
     {

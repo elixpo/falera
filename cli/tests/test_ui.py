@@ -2,9 +2,9 @@ import sys
 import unittest
 from pathlib import Path
 
-# Add the 'cli' directory to sys.path so 'oreo_cli' can be imported
-cli_dir = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(cli_dir))
+# Add cli/ to sys.path so we can import oreo_cli
+CLI_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(CLI_ROOT))
 
 from oreo_cli.ui import human
 

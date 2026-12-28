@@ -1,11 +1,11 @@
 import sys
-import unittest
 from pathlib import Path
 
 # Add the 'cli' directory to sys.path so we can import oreo_cli
-CLI_DIR = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(CLI_DIR))
+cli_dir = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(cli_dir))
 
+import unittest
 from oreo_cli.ui import human
 
 class TestHumanFormatting(unittest.TestCase):

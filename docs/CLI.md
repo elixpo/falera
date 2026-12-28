@@ -542,6 +542,8 @@ falera rm -r /apps/myapp               # asks first
   a temporary `.part` file. The badge checks its size and SHA-256 and only
   then renames it into place, so a damaged copy leaves the old file
   untouched. `--no-verify` skips the hash.
+- `push` expands `~` in local paths, even when quoted, for example
+  `falera push -r "~/my app" /apps/myapp`.
 - `push` copies files as they are. To make a photo or video viewable, use
   `falera transfer send` or `falera add`, which convert it first.
 - `rm` refuses FaleraOS's own files (`/oreoOS`, `/oreoWare`, `/assets`, the

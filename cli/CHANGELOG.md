@@ -28,6 +28,9 @@ from its `## [<version>]` section below, so every release needs one.
 
 ### Fixed
 
+- `falera push -r "~/myapp" /apps/copy` now copies the whole folder. When
+  the shell left `~` unexpanded, only the first file reached a new path,
+  and a one-file folder could overwrite an existing file.
 - `falera push -r ..` could write outside the destination: from `myapp/src`,
   `falera push -r .. /apps` wrote `myapp/main.py` over the badge's own
   `/main.py`. A folder given as `.` or `..` now stands for its contents

@@ -400,15 +400,16 @@ def push_targets(files, sources, dest, dest_stat):
     a new path names the copy of a single file or folder. A folder given
     as `.` or `..` stands for its contents."""
     dest = norm(dest)
+    source = Path(sources[0]).expanduser()
     if dest_stat is not None and not dest_stat["dir"]:
-        if len(files) != 1 or Path(sources[0]).is_dir():
+        if len(files) != 1 or source.is_dir():
             raise OreoError("%s is a file, not a folder" % dest)
         return [dest]
     into = dest_stat is not None or len(sources) > 1
     if into:
         return [posixpath.join(dest, rel) for _, rel in files]
-    if Path(sources[0]).is_dir():
-        if _unnamed(sources[0]):
+    if source.is_dir():
+        if _unnamed(source):
             return [posixpath.join(dest, rel) for _, rel in files]
         return [posixpath.join(dest, rel.split("/", 1)[1]) for _, rel in files]
     return [dest]

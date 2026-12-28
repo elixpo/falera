@@ -219,6 +219,24 @@ class FileCommandsTest(unittest.TestCase):
         self.assertEqual(self.fake.get("/apps/settings/src/app.py"), b"x = 1")
         self.assertFalse(self.fake.exists("/apps/settings/myapp"))
 
+    def test_push_home_relative_folder_to_a_new_path(self):
+        self._make_app()
+        with mock.patch.dict(os.environ, HOME=str(self.dir), USERPROFILE=str(self.dir)):
+            r = run_cli(["push", "-r", "~/myapp", "/apps/copy"], fake=self.fake)
+        self.assertEqual(r.rc, 0, r.out)
+        self.assertEqual(self.fake.get("/apps/copy/main.py"), b"print(1)")
+        self.assertEqual(self.fake.get("/apps/copy/src/app.py"), b"x = 1")
+
+    def test_push_home_relative_folder_cannot_replace_a_file(self):
+        folder = self.dir / "notes"
+        folder.mkdir()
+        (folder / "one.txt").write_bytes(b"new")
+        self.fake.put("/documents/keep.txt", b"old")
+        with mock.patch.dict(os.environ, HOME=str(self.dir), USERPROFILE=str(self.dir)):
+            r = run_cli(["push", "-r", "~/notes", "/documents/keep.txt"], fake=self.fake)
+        self.assertNotEqual(r.rc, 0, r.out)
+        self.assertEqual(self.fake.get("/documents/keep.txt"), b"old")
+
     def test_push_parent_folder_stays_inside_the_destination(self):
         app = self._make_app()
         sub = app / "src"

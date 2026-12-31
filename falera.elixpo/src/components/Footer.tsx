@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Bow } from "@/components/ui";
 import { LumiWave } from "@/components/Lumi";
+import { CopyrightYear } from "@/components/CopyrightYear";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 type FooterColumn = { title: string; links: FooterLink[] };
@@ -103,7 +104,7 @@ export default function Footer() {
 
       <div className="border-t border-border">
         <div className="container-page flex flex-col gap-2 py-6 text-xs leading-relaxed text-muted md:flex-row md:justify-between">
-          <p>© 2026 Elixpo · Udyam-registered MSME · UDYAM-WB-07-0152337</p>
+          <p>© <CopyrightYear since={2026} /> Elixpo · Udyam-registered MSME · UDYAM-WB-07-0152337</p>
           <p>Code MIT · hardware CERN-OHL-P-2.0 · built on MicroPython and ESP-IDF</p>
         </div>
         <p className="container-page pb-8 text-xs leading-relaxed text-muted">

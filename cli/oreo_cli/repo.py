@@ -2,8 +2,8 @@
 
 Today these call the repository's own scripts (./deploy, ./build-firmware),
 so they need `--repo <path to an falera checkout>`. Release-based updates
-(download a signed FaleraOS bundle from GitHub and install it over USB) are
-future work, tracked in issue #117.
+(downloading a signed FaleraOS bundle from GitHub and installing it over USB)
+are not available yet.
 """
 
 import os

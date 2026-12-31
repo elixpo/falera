@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -241,6 +242,85 @@ class FakeSocket:
         mv[:n] = self.raw[self.pos:self.pos + n]
         self.pos += n
         return n
+
+
+class StoreUrlTest(unittest.TestCase):
+    def test_https_ports(self):
+        self.assertEqual(store_io._split("https://example.org"), ("example.org", 443, "/"))
+        self.assertEqual(store_io._split("https://example.org:8443/app"),
+                         ("example.org", 8443, "/app"))
+
+    def test_invalid_urls(self):
+        for url in ("http://example.org/app", "https:///app", "https://example.org:bad/app"):
+            with self.subTest(url=url):
+                self.assertIsNone(store_io._split(url))
+
+
+class StoreDownloadTest(unittest.TestCase):
+    url = "https://api.github.com/start"
+    auth = "Authorization: Bearer fake\r\n"
+    ok = b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\nabc"
+
+    def setUp(self):
+        self.requests = []
+        self.responses = []
+        self.body = bytearray()
+
+        def fake_open(host, port, path, timeout_s, auth):
+            self.requests.append((host, path, auth))
+            return FakeSocket(self.responses.pop(0)), None
+
+        # Always offer auth so the stub cannot mask a redirect leak.
+        patches = mock.patch.multiple(store_io, _NET=True, _open=fake_open,
+                                      _token_for=lambda host: self.auth)
+        patches.start()
+        self.addCleanup(patches.stop)
+
+    def redirect(self, location):
+        return ("HTTP/1.1 302 Found\r\nLocation: %s\r\n\r\n" % location).encode()
+
+    def test_relative_redirect_keeps_host_and_auth(self):
+        self.responses = [self.redirect("/file"), self.ok]
+        self.assertEqual(store_io.stream(self.url, self.body.extend), 3)
+        self.assertEqual(self.body, b"abc")
+        self.assertEqual(self.requests, [
+            ("api.github.com", "/start", self.auth),
+            ("api.github.com", "/file", self.auth),
+        ])
+
+    def test_auth_stays_off_after_host_change(self):
+        self.responses = [self.redirect("https://cdn.example/file"),
+                          self.redirect("https://api.github.com/end"), self.ok]
+        self.assertEqual(store_io.stream(self.url, self.body.extend), 3)
+        self.assertEqual(self.requests, [
+            ("api.github.com", "/start", self.auth),
+            ("cdn.example", "/file", ""),
+            ("api.github.com", "/end", ""),
+        ])
+
+    def test_exact_redirect_limit_succeeds(self):
+        self.responses = [self.redirect("/next")] * store_io.MAX_REDIRECTS + [self.ok]
+        self.assertEqual(store_io.stream(self.url, self.body.extend), 3)
+        self.assertEqual(len(self.requests), store_io.MAX_REDIRECTS + 1)
+
+    def test_one_redirect_too_many(self):
+        limit = store_io.MAX_REDIRECTS
+        self.responses = [self.redirect("/next")] * (limit + 1) + [self.ok]
+        self.assertIsNone(store_io.stream(self.url, self.body.extend))
+        self.assertEqual(len(self.requests), limit + 1)
+        self.assertEqual(self.body, b"")
+
+    def test_size_mismatch_removes_file(self):
+        self.responses = [self.ok]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "app.bin"
+            progress = []
+            with mock.patch.object(store_io, "_bc"):
+                ok = store_io.download_file(self.url, str(path), 5,
+                                            lambda n, total: progress.append(n))
+            self.assertFalse(ok)
+            self.assertEqual(progress[-1:], [3])
+            self.assertFalse(path.exists())
 
 
 class HttpTest(unittest.TestCase):

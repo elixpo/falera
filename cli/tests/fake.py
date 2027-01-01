@@ -405,7 +405,8 @@ class FakeTransport:
         self.enters += 1
         self.soft_resets.append(soft_reset)
         self.closed = False
-        self._globals = None
+        if soft_reset:
+            self._globals = None
 
     def _builtins(self, out):
         mods = self._modules()
@@ -467,6 +468,8 @@ class FakeTransport:
 
     def restart(self, mode="soft"):
         self.restarts.append(mode)
+        if mode in ("soft", "hard"):
+            self._globals = None
         self.closed = True
 
     def close(self):

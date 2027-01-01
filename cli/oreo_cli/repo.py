@@ -66,6 +66,6 @@ def run(cmd, cwd, runner=None):
     runner = runner or subprocess.call
     rc = runner(cmd, cwd=str(cwd))
     if rc:
-        script = next((c for c in cmd if not c.endswith(("bash", "bash.exe"))), cmd[0])
+        script = next((c for c in cmd if not c.lower().endswith(("bash", "bash.exe"))), cmd[0])
         raise OreoError("%s exited with status %d" % (Path(script).name, rc))
     return rc

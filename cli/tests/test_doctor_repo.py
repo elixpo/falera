@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from fake import FakePort, FakeTransport, badge_port
 from helpers import run_cli
@@ -104,6 +105,16 @@ class RepoTest(unittest.TestCase):
         r = run_cli(["-y", "flash", "--repo", str(self.root)], runner=self.runner)
         self.assertEqual(r.rc, 0, r.out)
         self.assertIn("--full", self.calls[-1])
+
+    def test_mixed_case_bash_names_failed_deploy(self):
+        for name in ("bash.exe", "bash.EXE", "BASH.EXE"):
+            with self.subTest(name=name):
+                shell = "C:/Git/bin/" + name
+                with patch("oreo_cli.repo._bash", return_value=shell):
+                    r = run_cli(["update", "--repo", str(self.root)],
+                                runner=lambda c, cwd=None: 2)
+                self.assertEqual(r.rc, 1)
+                self.assertIn("deploy exited with status 2", r.out)
 
     def test_failing_script(self):
         r = run_cli(["update", "--repo", str(self.root)], runner=lambda c, cwd=None: 2)

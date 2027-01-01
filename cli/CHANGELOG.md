@@ -28,6 +28,9 @@ from its `## [<version>]` section below, so every release needs one.
 
 ### Fixed
 
+- On Windows, `falera update` and `falera flash` now report the failed
+  script when the Bash executable uses mixed case, such as `bash.EXE`
+  or `BASH.EXE` (#304).
 - `falera push -r ..` could write outside the destination: from `myapp/src`,
   `falera push -r .. /apps` wrote `myapp/main.py` over the badge's own
   `/main.py`. A folder given as `.` or `..` now stands for its contents

@@ -99,6 +99,14 @@ def encode_video(source, output, seconds, fps, width, height):
 
 
 def validate(path, kind):
+    """Check a converted file before it goes anywhere. Returns its size."""
+    try:
+        return _validate(path, kind)
+    except zlib.error as exc:
+        raise SystemExit("converted %s is corrupt: %s" % (kind, exc))
+
+
+def _validate(path, kind):
     size = path.stat().st_size
     with path.open("rb") as stream:
         head = stream.read(12)

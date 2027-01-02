@@ -50,7 +50,7 @@ come from the source folder and should be regenerated rather than edited.
 | `id` | String | Computed: manifest slug or folder name. | [Store](../oreoOS/store.py): identifies installed app under `/apps/<id>/` and matches featured IDs. |
 | `path` | String | Computed: `apps_market/<folder>`, preserving case. | [Store](../oreoOS/store.py): source path for file and icon downloads. Not necessarily the same as the ID. |
 | `name` | String | Curated; initially manifest name or folder name. | [Store renderer](../apps/store/src/render.py): display title. |
-| `tagline` | String | Curated; initially first 28 characters of manifest description. Shorten to **24 characters or fewer**. | [Discover view](../apps/store/src/app.py): one-line subtitle; [catalogue test](../tests/test_store.py) checks the 24-character limit. |
+| `tagline` | String | Curated; initially seeded from manifest description (at most **24 characters**, cut at a word boundary without trailing spaces). | [Discover view](../apps/store/src/app.py): one-line subtitle; [catalogue test](../tests/test_store.py) checks the 24-character limit. |
 | `description` | String | Curated; initially manifest description or empty string. | [Store renderer](../apps/store/src/render.py): details screen. |
 | `category` | String | Curated; initially `"Tools"`. Choose Games, Tools, Utilities, Social or System. | [Store renderer](../apps/store/src/render.py): category label and colours; [catalogue test](../tests/test_store.py) checks allowed categories. |
 | `author` | String | Curated; initially manifest author or empty string. | [Store renderer](../apps/store/src/render.py): details screen credit. |

@@ -84,6 +84,41 @@ class CatalogueTest(unittest.TestCase):
         self.assertFalse(store.is_newer("0.1", "0.1.0"))
         self.assertTrue(store.is_newer("2.0b", "1.9"))
 
+    def test_seeded_tagline_fits_within_limit(self):
+        saved_market = indexer.MARKET
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                market = Path(tmp)
+                cases = {
+                    "word_cut": "A very long description that exceeds twenty-four characters",
+                    "no_spaces": "Supercalifragilisticexpialidocious",
+                    "short_desc": "Short tool",
+                }
+                for name, desc in cases.items():
+                    app_dir = market / name
+                    app_dir.mkdir()
+                    (app_dir / "manifest.json").write_text(json.dumps({
+                        "name": name,
+                        "version": "0.1.0",
+                        "description": desc,
+                        "author": "Tester",
+                        "icon": "icon.png",
+                    }), encoding="utf-8")
+
+                indexer.MARKET = market
+                result = indexer.build({"format": 1, "featured": [], "apps": []})
+                by_id = {e["id"]: e for e in result["apps"]}
+
+                for e in by_id.values():
+                    self.assertLessEqual(len(e["tagline"]), 24, e["id"])
+                    self.assertEqual(e["tagline"], e["tagline"].rstrip(), e["id"])
+
+                self.assertEqual(by_id["word_cut"]["tagline"], "A very long description")
+                self.assertEqual(by_id["no_spaces"]["tagline"], "Supercalifragilisticexpi")
+                self.assertEqual(by_id["short_desc"]["tagline"], "Short tool")
+        finally:
+            indexer.MARKET = saved_market
+
 
 class CapacityTest(unittest.TestCase):
     def test_has_room(self):

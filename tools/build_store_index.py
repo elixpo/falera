@@ -58,6 +58,17 @@ def app_files(folder):
     return out
 
 
+def _seed_tagline(description, limit=24):
+    """Seed a <=limit-char tagline from description, preferring a word boundary."""
+    text = " ".join(description.split())
+    if len(text) <= limit:
+        return text
+    window = text[: limit + 1]
+    if " " in window:
+        return window.rsplit(" ", 1)[0]
+    return text[:limit]
+
+
 def build(current):
     entries = {e["path"]: dict(e) for e in current.get("apps", [])}
     folders = sorted(p for p in MARKET.iterdir()
@@ -67,7 +78,7 @@ def build(current):
         manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
         e = entries.get(path) or {
             "name": manifest.get("name", folder.name),
-            "tagline": manifest.get("description", "")[:28],
+            "tagline": _seed_tagline(manifest.get("description", "")),
             "description": manifest.get("description", ""),
             "category": "Tools",
             "author": manifest.get("author", ""),

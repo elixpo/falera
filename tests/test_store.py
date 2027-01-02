@@ -76,6 +76,20 @@ class CatalogueTest(unittest.TestCase):
         self.assertIsNone(store.normalise_entry(
             dict(good, path="oreoOS/../apps")))
 
+    def test_parse_index_guards_against_invalid_id(self):
+        # parse_index should never crash even if normalise_entry regresses
+        # and returns an entry with missing/non-string id.
+        bad_index = {"apps": [
+            {"id": "good_app", "path": "apps_market/good_app"},
+            {"id": 123, "path": "apps_market/bad_int_id"},
+            {"id": None, "path": "apps_market/bad_none_id"},
+            {"path": "apps_market/missing_id"},
+        ]}
+        apps, _ = store.parse_index(bad_index)
+        # Only the valid entry should be included
+        self.assertEqual(len(apps), 1)
+        self.assertEqual(apps[0]["id"], "good_app")
+
     def test_versions(self):
         self.assertTrue(store.is_newer("0.2", "0.1"))
         self.assertTrue(store.is_newer("1.10", "1.9"))

@@ -346,7 +346,9 @@ def parse_index(blob):
     seen = set()
     for raw in blob["apps"]:
         e = normalise_entry(raw)
-        if e and e["id"] not in seen:
+        # Defensive: normalise_entry should guarantee a valid string id,
+        # but guard against any future regression where it doesn't.
+        if e and isinstance(e.get("id"), str) and e["id"] not in seen:
             seen.add(e["id"])
             apps.append(e)
     featured = [f for f in (blob.get("featured") or [])
